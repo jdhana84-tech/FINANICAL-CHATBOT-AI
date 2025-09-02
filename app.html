@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cashly - AI Chatbot</title>
+  <style>
+  /* General Reset */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary-color: #0d6efd;
+    --bg-dark: #121212;
+    --bg-light: #f4f4f4;
+    --text-dark: #fff;
+    --text-light: #000;
+    --card-dark: #1c1c1e;
+    --card-light: #fff;
+    --border-dark: #2a2a2d;
+    --border-light: #ddd;
+  }
+
+  body {
+    font-family: "Segoe UI", sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* Dark & Light Modes */
+  body.dark {
+    background: var(--bg-dark);
+    color: var(--text-dark);
+  }
+  body.light {
+    background: var(--bg-light);
+    color: var(--text-light);
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 0;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    border-top: 1px solid var(--border-dark);
+    background: var(--card-dark);
+  }
+  body.light .nav {
+    background: var(--card-light);
+    border-top: 1px solid var(--border-light);
+  }
+  .nav button {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .nav button.active {
+    color: var(--primary-color);
+    font-weight: bold;
+  }
+
+  /* Screens */
+  .screen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    padding: 20px;
+    padding-bottom: 70px; /* space for nav */
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* Home Screen */
+  .title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .premium {
+    background: linear-gradient(135deg, var(--primary-color), #3a8eff);
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .premium button {
+    margin-top: 10px;
+    padding: 10px 15px;
+    border: none;
+    background: #fff;
+    color: var(--primary-color);
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .history {
+    flex: 1;
+  }
+  .history h3 {
+    margin-bottom: 10px;
+  }
+  .history-item {
+    padding: 12px;
+    background: var(--card-dark);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .history-item:hover {
+    background: var(--border-dark);
+  }
+  body.light .history-item {
+    background: var(--card-light);
+  }
+  body.light .history-item:hover {
+    background: var(--border-light);
+  }
+
+  /* Request Screen */
+  .avatar {
+    text-align: center;
+    margin: 20px 0;
+  }
+  .avatar img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-color);
+  }
+  .quick-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  .quick-suggestions button {
+    flex: 1;
+    padding: 10px;
+    background: var(--card-dark);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .quick-suggestions button:hover {
+    background: var(--primary-color);
+    color: #fff;
+  }
+  body.light .quick-suggestions button {
+    background: var(--card-light);
+    border: 1px solid var(--primary-color);
+  }
+
+  /* Input Area */
+  .input-area {
+    display: flex;
+    align-items: center;
+    border-radius: 25px;
+    padding: 10px;
+    background: var(--card-dark);
+  }
+  body.light .input-area {
+    background: var(--card-light);
+  }
+  .input-area input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 10px;
+    font-size: 16px;
+  }
+  .input-area button {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-size: 20px;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+
+  /* Chat Screen */
+  .chatbox {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .message {
+    max-width: 75%;
+    padding: 12px;
+    border-radius: 12px;
+    margin: 8px 0;
+    line-height: 1.4;
+    animation: fadeIn 0.3s ease;
+  }
+  .user {
+    background: var(--primary-color);
+    color: #fff;
+    align-self: flex-end;
+  }
+  .bot {
+    background: var(--card-dark);
+    color: #ddd;
+    align-self: flex-start;
+  }
+  body.light .bot {
+    background: var(--card-light);
+    color: #000;
+  }
+
+  /* Bot typing animation */
+  .typing {
+    display: inline-block;
+  }
+  .typing span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    animation: blink 1.4s infinite both;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Theme Controls */
+  .controls {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: var(--card-dark);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-dark);
+  }
+  body.light .controls {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+  }
+  .controls label {
+    font-size: 14px;
+    margin-left: 6px;
+  }
+  .controls button {
+    margin-left: 6px;
+    background: none;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .controls button:hover {
+    background: var(--primary-color);
+    color: #fff;
+  }
+  </style>
+</head>
+<body class="dark">
+
+  <!-- Home Screen -->
+  <div class="screen active" id="homeScreen">
+    <div class="title">💰 Cashly AI Chatbot</div>
+    <div class="premium">
+      <div><strong>Premium Plan</strong></div>
+      <div>Unlock advanced financial advice!</div>
+      <button>Upgrade Now</button>
+    </div>
+    <div class="history">
+      <h3>History</h3>
+      <div class="history-item">Give me tax advice</div>
+      <div class="history-item">Savings plan for students</div>
+      <div class="history-item">Stock market tips</div>
+      <div class="history-item">Help me with budgeting</div>
+    </div>
+  </div>
+
+  <!-- Request Screen -->
+  <div class="screen" id="requestScreen">
+    <div class="avatar">
+      <img src="https://i.ibb.co/FbMhyD3/bot-avatar.png" alt="Cashly Avatar">
+      <p>Speaking to AI...</p>
+    </div>
+    <div class="quick-suggestions">
+      <button onclick="quickAsk('Give me tax advice')">💡 Tax Advice</button>
+      <button onclick="quickAsk('Savings plan for students')">🎓 Student Savings</button>
+      <button onclick="quickAsk('Stock market tips')">📈 Stock Market</button>
+      <button onclick="quickAsk('Help me with budgeting')">📊 Budgeting</button>
+    </div>
+    <div class="input-area">
+      <input type="text" id="requestInput" placeholder="Ask Cashly anything...">
+      <button onclick="startChat()">➤</button>
+      <button>🎤</button>
+    </div>
+  </div>
+
+  <!-- Chat Screen -->
+  <div class="screen" id="chatScreen">
+    <div class="chatbox" id="chatbox"></div>
+    <div class="input-area">
+      <input type="text" id="chatInput" placeholder="Type your message...">
+      <button onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="nav">
+    <button id="homeBtn" class="active" onclick="showScreen('homeScreen', this)">🏠 Home</button>
+    <button id="requestBtn" onclick="showScreen('requestScreen', this)">💬 Request</button>
+    <button id="chatBtn" onclick="startChat()">💭 Chat</button>
+  </div>
+
+  <!-- Theme Controls -->
+  <div class="controls">
+    <button onclick="toggleTheme()">🌗 Toggle Theme</button>
+    <label for="themeColor">🎨 Accent: </label>
+    <input type="color" id="themeColor" value="#0d6efd" onchange="changeTheme(this.value)">
+    <button onclick="resetTheme()">🔄 Reset</button>
+  </div>
+
+  <script>
+  const screens = document.querySelectorAll(".screen");
+  const navButtons = document.querySelectorAll(".nav button");
+  const chatbox = document.getElementById("chatbox");
+  const themeColorInput = document.getElementById("themeColor");
+
+  // Extended response library
+  const responses = {
+    "tax": "💡 Tax tip: Track deductible expenses and use tax-advantaged accounts.",
+    "savings": "💰 Savings idea: Automate 20% of income into a high-yield account.",
+    "stock": "📈 Stock market: Diversify with ETFs and think long-term.",
+    "business": "🏢 Business tip: Separate personal and business finances for clarity.",
+    "budget": "📊 Budget rule: 50/30/20 (needs/wants/savings) works great!",
+    "loan": "🏦 Loan advice: Compare interest rates and avoid unnecessary debt.",
+    "credit": "💳 Credit tip: Pay your balance in full each month to avoid high interest.",
+    "retire": "🕰 Retirement: Start investing early in retirement accounts (401k, IRA).",
+    "invest": "📊 Investment tip: Don’t put all eggs in one basket—diversify!",
+    "insurance": "🛡 Insurance: Always have health & emergency coverage for safety.",
+    "hello": "👋 Hello! How can I help you today?",
+    "hi": "👋 Hi there! Ask me anything about money or finance.",
+    "bye": "👋 Goodbye! Stay financially smart!"
+  };
+
+  // Load saved theme & color
+  window.onload = () => {
+    const savedTheme = localStorage.getItem("theme");
+    const savedColor = localStorage.getItem("accentColor");
+    if (savedTheme) {
+      document.body.classList.remove("dark", "light");
+      document.body.classList.add(savedTheme);
+    }
+    if (savedColor) {
+      document.documentElement.style.setProperty("--primary-color", savedColor);
+      themeColorInput.value = savedColor;
+    }
+  };
+
+  function showScreen(screenId, btn) {
+    screens.forEach(s => s.classList.remove("active"));
+    document.getElementById(screenId).classList.add("active");
+    navButtons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function addMessage(text, sender) {
+    const msg = document.createElement("div");
+    msg.classList.add("message", sender);
+    msg.textContent = text;
+    chatbox.appendChild(msg);
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  function showTyping() {
+    const typingDiv = document.createElement("div");
+    typingDiv.classList.add("message", "bot");
+    typingDiv.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+    chatbox.appendChild(typingDiv);
+    chatbox.scrollTop = chatbox.scrollHeight;
+    return typingDiv;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, "user");
+    input.value = "";
+
+    const typingDiv = showTyping();
+
+    setTimeout(() => {
+      typingDiv.remove();
+      let botResponse = "🤖 Cashly here! Ask me about taxes, savings, stocks, business, budgeting, or more!";
+      for (const key in responses) {
+        if (text.toLowerCase().includes(key)) {
+          botResponse = responses[key];
+          break;
+        }
+      }
+      addMessage(botResponse, "bot");
+    }, 1000);
+  }
+
+  function startChat() {
+    showScreen("chatScreen", document.getElementById("chatBtn"));
+    const chatInput = document.getElementById("chatInput");
+    chatInput.focus();
+    if (chatInput.value.trim() !== "") {
+      sendMessage();
+    }
+  }
+
+  function quickAsk(question) {
+    startChat();
+    document.getElementById("chatInput").value = question;
+    sendMessage();
+  }
+
+  // History click loads into chat
+  document.querySelectorAll(".history-item").forEach(item => {
+    item.addEventListener("click", () => {
+      quickAsk(item.textContent);
+    });
+  });
+
+  // Accent color changer
+  function changeTheme(color) {
+    document.documentElement.style.setProperty("--primary-color", color);
+    localStorage.setItem("accentColor", color);
+  }
+
+  // Dark/Light mode toggle
+  function toggleTheme() {
+    const body = document.body;
+    if (body.classList.contains("dark")) {
+      body.classList.replace("dark", "light");
+      localStorage.setItem("theme", "light");
+    } else {
+      body.classList.replace("light", "dark");
+      localStorage.setItem("theme", "dark");
+    }
+  }
+
+  // Reset theme & color
+  function resetTheme() {
+    document.body.classList.remove("light");
+    document.body.classList.add("dark");
+    document.documentElement.style.setProperty("--primary-color", "#0d6efd");
+    themeColorInput.value = "#0d6efd";
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("accentColor", "#0d6efd");
+  }
+  </script>
+</body>
+</html>
